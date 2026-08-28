@@ -1,0 +1,835 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>MNIST Vision | AI Digit Classifier</title>
+
+    <link
+        rel="stylesheet"
+        href="{{ url_for('static', path='style.css') }}"
+    >
+
+    <style>
+
+        /* ==============================
+           EXTRA PORTFOLIO UI
+        ============================== */
+
+        body {
+            position: relative;
+            overflow-x: hidden;
+        }
+
+
+        /* Background glow */
+
+        body::before {
+            content: "";
+            position: fixed;
+
+            width: 400px;
+            height: 400px;
+
+            border-radius: 50%;
+
+            background: rgba(99, 102, 241, 0.15);
+
+            filter: blur(100px);
+
+            top: -150px;
+            left: -150px;
+
+            z-index: -1;
+        }
+
+
+        body::after {
+            content: "";
+
+            position: fixed;
+
+            width: 350px;
+            height: 350px;
+
+            border-radius: 50%;
+
+            background: rgba(168, 85, 247, 0.15);
+
+            filter: blur(100px);
+
+            bottom: -120px;
+            right: -100px;
+
+            z-index: -1;
+        }
+
+
+        /* Main card */
+
+        .card {
+            overflow: hidden;
+        }
+
+
+        /* Top navigation */
+
+        .top-bar {
+            display: flex;
+
+            justify-content: space-between;
+
+            align-items: center;
+
+            margin-bottom: 35px;
+        }
+
+
+        .brand {
+            display: flex;
+
+            align-items: center;
+
+            gap: 10px;
+
+            font-weight: 700;
+
+            font-size: 15px;
+
+            color: #ffffff;
+        }
+
+
+        .brand-icon {
+            width: 34px;
+            height: 34px;
+
+            display: flex;
+
+            justify-content: center;
+            align-items: center;
+
+            border-radius: 10px;
+
+            background: linear-gradient(
+                135deg,
+                #6366f1,
+                #a855f7
+            );
+
+            font-size: 16px;
+        }
+
+
+        .status {
+            display: flex;
+
+            align-items: center;
+
+            gap: 7px;
+
+            padding: 7px 12px;
+
+            border-radius: 20px;
+
+            background: rgba(34, 197, 94, 0.08);
+
+            border: 1px solid rgba(34, 197, 94, 0.2);
+
+            color: #86efac;
+
+            font-size: 12px;
+        }
+
+
+        .status-dot {
+            width: 7px;
+            height: 7px;
+
+            border-radius: 50%;
+
+            background: #4ade80;
+
+            box-shadow:
+                0 0 10px rgba(74, 222, 128, 0.8);
+        }
+
+
+        /* AI badge */
+
+        .ai-badge {
+            display: inline-flex;
+
+            align-items: center;
+
+            gap: 8px;
+
+            padding: 7px 13px;
+
+            margin-bottom: 18px;
+
+            border-radius: 20px;
+
+            background: rgba(99, 102, 241, 0.1);
+
+            border: 1px solid rgba(129, 140, 248, 0.25);
+
+            color: #c4b5fd;
+
+            font-size: 12px;
+
+            font-weight: 600;
+
+            letter-spacing: 0.5px;
+        }
+
+
+        /* Hero */
+
+        .hero-title {
+            font-size: 42px !important;
+
+            line-height: 1.1;
+
+            margin-bottom: 14px !important;
+
+            letter-spacing: -1.5px !important;
+        }
+
+
+        .gradient-text {
+            background: linear-gradient(
+                135deg,
+                #818cf8,
+                #c084fc
+            );
+
+            -webkit-background-clip: text;
+
+            background-clip: text;
+
+            -webkit-text-fill-color: transparent;
+        }
+
+
+        .hero-description {
+            max-width: 430px;
+
+            margin: 0 auto 28px;
+
+            color: #aeb8ca !important;
+
+            line-height: 1.6;
+
+            font-size: 15px !important;
+        }
+
+
+        /* Technology tags */
+
+        .tech-stack {
+            display: flex;
+
+            justify-content: center;
+
+            flex-wrap: wrap;
+
+            gap: 8px;
+
+            margin-bottom: 30px;
+        }
+
+
+        .tech {
+            padding: 6px 11px;
+
+            border-radius: 8px;
+
+            background: rgba(255, 255, 255, 0.05);
+
+            border: 1px solid rgba(255, 255, 255, 0.08);
+
+            color: #aeb8ca;
+
+            font-size: 11px;
+
+            font-weight: 500;
+        }
+
+
+        /* Upload title */
+
+        .upload-heading {
+            color: #ffffff;
+
+            font-size: 15px;
+
+            font-weight: 600;
+
+            margin-bottom: 6px;
+        }
+
+
+        .upload-subtitle {
+            color: #7f899c;
+
+            font-size: 12px;
+
+            margin-bottom: 20px;
+        }
+
+
+        /* Preview */
+
+        .preview-container {
+            animation: fadeIn 0.4s ease;
+        }
+
+
+        @keyframes fadeIn {
+
+            from {
+                opacity: 0;
+                transform: translateY(8px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+
+        }
+
+
+        /* Result animation */
+
+        .result {
+            animation: resultIn 0.5s ease;
+        }
+
+
+        @keyframes resultIn {
+
+            from {
+                opacity: 0;
+                transform: scale(0.96);
+            }
+
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+
+        }
+
+
+        /* Footer */
+
+        .portfolio-footer {
+            margin-top: 28px;
+
+            padding-top: 20px;
+
+            border-top: 1px solid rgba(255, 255, 255, 0.08);
+
+            color: #687386;
+
+            font-size: 11px;
+
+            line-height: 1.6;
+        }
+
+
+        .footer-highlight {
+            color: #a78bfa;
+
+            font-weight: 600;
+        }
+
+
+        @media (max-width: 600px) {
+
+            .hero-title {
+                font-size: 32px !important;
+            }
+
+
+            .top-bar {
+                margin-bottom: 28px;
+            }
+
+        }
+
+    </style>
+
+</head>
+
+
+<body>
+
+    <div class="container">
+
+        <div class="card">
+
+
+            <!-- ==========================
+                 NAVIGATION
+            =========================== -->
+
+            <div class="top-bar">
+
+                <div class="brand">
+
+                    <div class="brand-icon">
+                        ✦
+                    </div>
+
+                    <span>
+                        MNIST Vision
+                    </span>
+
+                </div>
+
+
+                <div class="status">
+
+                    <span class="status-dot"></span>
+
+                    Model Online
+
+                </div>
+
+            </div>
+
+
+
+            <!-- ==========================
+                 HERO SECTION
+            =========================== -->
+
+            <div class="header">
+
+                <div class="ai-badge">
+
+                    ✨ AI-POWERED CLASSIFICATION
+
+                </div>
+
+
+                <h1 class="hero-title">
+
+                
+                    
+
+                    <span class="gradient-text">
+                        Turn Handwriting Into
+                        Digital Intelligence
+                    </span>
+
+                </h1>
+
+
+                <p class="hero-description">
+
+                    Upload a handwritten digit and let our
+                    trained neural network identify it instantly
+                    with confidence.
+
+                </p>
+
+
+                <!-- Technology -->
+
+                <div class="tech-stack">
+
+                    <span class="tech">
+                        Python
+                    </span>
+
+                    <span class="tech">
+                        TensorFlow
+                    </span>
+
+                    <span class="tech">
+                        Keras
+                    </span>
+
+                    <span class="tech">
+                        FastAPI
+                    </span>
+
+                    <span class="tech">
+                        MNIST
+                    </span>
+
+                </div>
+
+            </div>
+
+
+
+            <!-- ==========================
+                 UPLOAD SECTION
+            =========================== -->
+
+            <div class="upload-area">
+
+                <div class="upload-heading">
+                    Upload your digit
+                </div>
+
+                <div class="upload-subtitle">
+                    PNG, JPG or JPEG · Best results with clear handwriting
+                </div>
+
+
+                <input
+                    type="file"
+                    id="imageInput"
+                    accept="image/*"
+                    hidden
+                >
+
+
+                <label
+                    for="imageInput"
+                    class="upload-button"
+                >
+
+                    ✦ &nbsp; Choose Image
+
+                </label>
+
+
+                <p
+                    class="file-text"
+                    id="fileText"
+                >
+                    No image selected
+                </p>
+
+            </div>
+
+
+
+            <!-- ==========================
+                 IMAGE PREVIEW
+            =========================== -->
+
+            <div
+                class="preview-container"
+                id="previewContainer"
+            >
+
+                <img
+                    id="preview"
+                    alt="Selected digit preview"
+                >
+
+            </div>
+
+
+
+            <!-- ==========================
+                 PREDICT BUTTON
+            =========================== -->
+
+            <button
+                id="predictButton"
+                class="predict-button"
+                disabled
+            >
+
+                Analyze Digit →
+
+            </button>
+
+
+
+            <!-- ==========================
+                 LOADING
+            =========================== -->
+
+            <div
+                class="loading"
+                id="loading"
+            >
+
+                <span>Processing image with neural network...</span>
+
+            </div>
+
+
+
+            <!-- ==========================
+                 RESULT
+            =========================== -->
+
+            <div
+                class="result"
+                id="result"
+            >
+
+                <p>
+                    AI Prediction
+                </p>
+
+
+                <div
+                    class="digit"
+                    id="digit"
+                >
+                    -
+                </div>
+
+
+                <p class="confidence">
+
+                    Confidence:
+
+                    <strong>
+                        <span id="confidence">
+                            -
+                        </span>%
+                    </strong>
+
+                </p>
+
+            </div>
+
+
+
+            <!-- ==========================
+                 FOOTER
+            =========================== -->
+
+            <div class="portfolio-footer">
+
+                Built with
+                <span class="footer-highlight">
+                    TensorFlow
+                </span>
+                &
+                <span class="footer-highlight">
+                    FastAPI
+                </span>
+
+                <br>
+
+                Neural Network powered handwritten digit recognition
+
+            </div>
+
+
+        </div>
+
+    </div>
+
+
+
+    <!-- ==============================
+         JAVASCRIPT
+    =============================== -->
+
+    <script>
+
+        const imageInput =
+            document.getElementById("imageInput");
+
+
+        const preview =
+            document.getElementById("preview");
+
+
+        const previewContainer =
+            document.getElementById("previewContainer");
+
+
+        const fileText =
+            document.getElementById("fileText");
+
+
+        const predictButton =
+            document.getElementById("predictButton");
+
+
+        const loading =
+            document.getElementById("loading");
+
+
+        const result =
+            document.getElementById("result");
+
+
+        const digit =
+            document.getElementById("digit");
+
+
+        const confidence =
+            document.getElementById("confidence");
+
+
+
+        // ==================================
+        // IMAGE SELECTION
+        // ==================================
+
+        imageInput.addEventListener(
+            "change",
+            function () {
+
+                const file = this.files[0];
+
+
+                if (!file) {
+                    return;
+                }
+
+
+                fileText.textContent =
+                    file.name;
+
+
+                const imageURL =
+                    URL.createObjectURL(file);
+
+
+                preview.src =
+                    imageURL;
+
+
+                previewContainer.style.display =
+                    "block";
+
+
+                predictButton.disabled =
+                    false;
+
+
+                result.style.display =
+                    "none";
+
+            }
+        );
+
+
+
+        // ==================================
+        // PREDICTION
+        // ==================================
+
+        predictButton.addEventListener(
+            "click",
+            async function () {
+
+                const file =
+                    imageInput.files[0];
+
+
+                if (!file) {
+
+                    alert(
+                        "Please select an image first."
+                    );
+
+                    return;
+
+                }
+
+
+                const formData =
+                    new FormData();
+
+
+                formData.append(
+                    "file",
+                    file
+                );
+
+
+                loading.style.display =
+                    "block";
+
+
+                predictButton.disabled =
+                    true;
+
+
+                result.style.display =
+                    "none";
+
+
+                try {
+
+                    const response =
+                        await fetch(
+                            "/predict",
+                            {
+                                method: "POST",
+                                body: formData
+                            }
+                        );
+
+
+                    const data =
+                        await response.json();
+
+
+                    if (!response.ok) {
+
+                        throw new Error(
+                            data.detail ||
+                            "Prediction failed"
+                        );
+
+                    }
+
+
+                    digit.textContent =
+                        data.prediction;
+
+
+                    confidence.textContent =
+                        data.confidence;
+
+
+                    result.style.display =
+                        "block";
+
+
+                }
+
+
+                catch (error) {
+
+                    alert(
+                        "Error: " +
+                        error.message
+                    );
+
+                }
+
+
+                finally {
+
+                    loading.style.display =
+                        "none";
+
+
+                    predictButton.disabled =
+                        false;
+
+                }
+
+            }
+        );
+
+    </script>
+
+</body>
+
+</html>
