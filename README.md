@@ -150,6 +150,10 @@ http://127.0.0.1:8000
 
 ## 📸 Application Screenshot
 
+<img width="329" height="421" alt="image" src="https://github.com/user-attachments/assets/84296475-fcdf-4c8c-b8bf-c268a0250294" />
+<img width="245" height="437" alt="image" src="https://github.com/user-attachments/assets/04cc578e-e492-45eb-8fcd-0983e1f9dbc3" />
+<img width="802" height="408" alt="image" src="https://github.com/user-attachments/assets/b713ecb2-cc6c-4d54-ac09-9f99ef95281c" />
+
 
 ## 🎯 Learning Outcomes
 
